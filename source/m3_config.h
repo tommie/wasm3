@@ -86,7 +86,17 @@
 // Where that doesn't hold they compile to a plain call followed by a return: still
 // correct, just not iterative, and the m3 stack keeps overflowing (and trapping) first.
 #ifndef d_m3CanTailCall
-#  define d_m3CanTailCall                      (!d_m3EntryKeepsFrame && M3_GUARANTEED_TAIL_CALL)
+#  define d_m3CanTailCall                      (!d_m3EntryKeepsFrame && (M3_GUARANTEED_TAIL_CALL || d_m3DispatchLoop))
+#endif
+
+// Returns to a loop after each operation, instead of having it call the next one.
+//
+// Without tail calls, each executed operation adds a native frame until the function
+// returns, or the loop iteration ends. Straight-line code can then overflow a small
+// stack, and that isn't checked, since only calls and loops test the stack pointer.
+// E.g. GCC never makes sibling calls for ARMv6-M, whatever the optimization level.
+#ifndef d_m3DispatchLoop
+#  define d_m3DispatchLoop                     0
 #endif
 
 

@@ -282,9 +282,9 @@ m3ret_t RecordEntryFrame (IM3Runtime i_runtime, pc_t i_pc, m3stack_t i_sp, IM3Me
 #endif
 
 #if (d_m3EnableOpProfiling || d_m3EnableOpTracing)
-d_m3RetSig Call (d_m3OpSig, cstr_t i_operationName)
+d_m3RetSig Call (d_m3RunSig, cstr_t i_operationName)
 #else
-d_m3RetSig Call (d_m3OpSig)
+d_m3RetSig Call (d_m3RunSig)
 #endif
 {
     m3ret_t possible_trap = m3_Yield();
@@ -292,7 +292,11 @@ d_m3RetSig Call (d_m3OpSig)
         return possible_trap;
     }
 
-    nextOpDirect();
+#if (d_m3EnableOpProfiling || d_m3EnableOpTracing)
+    M3_MUSTTAIL return RunCode(d_m3RunArgs, i_operationName);
+#else
+    M3_MUSTTAIL return RunCode(d_m3RunArgs);
+#endif
 }
 
 #define d_m3CommutativeOpMacro(RES, REG, TYPE, NAME, OP, ...) \
