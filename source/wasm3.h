@@ -618,7 +618,9 @@ IM3BacktraceInfo m3_GetBacktrace (IM3Runtime i_runtime);
 //  raw function definition helpers
 //-------------------------------------------------------------------------------------------------------------------------------
 
-#define m3ApiOffsetToPtr(offset)   (void*)((uint8_t*)_mem + (uint32_t)(offset))
+// The offset can be anything, so on a 32-bit system the sum can wrap. That is undefined
+// for pointers, and m3ApiCheckMem must see it.
+#define m3ApiOffsetToPtr(offset)   (void*)((uintptr_t)_mem + (uint32_t)(offset))
 #define m3ApiPtrToOffset(ptr)      (uint32_t)((uint8_t*)ptr - (uint8_t*)_mem)
 
 // Each of these walks _sp as it goes, so an entry point has to name every

@@ -1158,9 +1158,10 @@ _   (ReadLEB_u32(&numFunctions, &i_bytes, i_end));                              
 _       (ReadLEB_u32(&size, &i_bytes, i_end));
 
         if (size) {
-            i_bytes += size;
+            // Not a comparison of pointers, since the sum could wrap.
+            if (size <= (size_t)(i_end - i_bytes)) {
+                i_bytes += size;
 
-            if (i_bytes <= i_end) {
                 /*
                 const u8 * ptr = i_bytes - size;
 
@@ -1251,9 +1252,8 @@ _           (Parse_InitExpr(io_module, &i_bytes, i_end));
 _       (ReadLEB_u32(&segment->size, &i_bytes, i_end));
         segment->data = i_bytes;                                                    m3log (parse, "    segment [%u]  memory: %u;  expr-size: %d;  size: %d",
                                                                                        i, segment->memoryRegion, segment->initExprSize, segment->size);
+        _throwif("data segment underflow", segment->size > (size_t)(i_end - i_bytes));
         i_bytes += segment->size;
-
-        _throwif("data segment underflow", i_bytes > i_end);
     }
 
     _throwif(m3Err_wasmMalformed, i_bytes != i_end);      // section size mismatch
@@ -1518,7 +1518,7 @@ _       (ReadLEB_u7(&section, &pos, end));
 
         u32 sectionLength;
 _       (ReadLEB_u32(&sectionLength, &pos, end));
-        _throwif(m3Err_wasmMalformed, pos + sectionLength > end);
+        _throwif(m3Err_wasmMalformed, sectionLength > (size_t)(end - pos));
 
 _       (ParseModuleSection(module, section, pos, sectionLength));
 
