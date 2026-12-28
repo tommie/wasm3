@@ -1734,8 +1734,6 @@ d_m3Op(TableFill)
 // do both.
 d_m3Op(Compile)
 {
-    rewrite_op(op_Call);
-
     IM3Function function = immediate(IM3Function);
 
     m3ret_t     result = m3Err_none;
@@ -1745,8 +1743,10 @@ d_m3Op(Compile)
     }
 
     if (not result) {
-        // patch up compiled pc and call rewritten op_Call
+        // patch up compiled pc and call rewritten op_Call. This op must remain if compiling fails,
+        // or calling again would run the M3Function as if it were code.
         *((void**)--_pc) = (void*)(function->compiled);
+        rewrite_op(op_Call);
         --_pc;
         nextOpDirect();
     }
@@ -1758,8 +1758,6 @@ d_m3Op(Compile)
 // same as op_Compile, for a call site that was emitted as a tail call
 d_m3Op(CompileReturnCall)
 {
-    rewrite_op(op_ReturnCall);
-
     IM3Function function = immediate(IM3Function);
 
     m3ret_t     result = m3Err_none;
@@ -1769,8 +1767,10 @@ d_m3Op(CompileReturnCall)
     }
 
     if (not result) {
-        // patch up compiled pc and call rewritten op_ReturnCall
+        // patch up compiled pc and call rewritten op_ReturnCall. This op must remain if compiling fails,
+        // or calling again would run the M3Function as if it were code.
         *((void**)--_pc) = (void*)(function->compiled);
+        rewrite_op(op_ReturnCall);
         --_pc;
         nextOpDirect();
     }
