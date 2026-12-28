@@ -166,7 +166,9 @@ typedef struct M3CodePageHeader {
 
 #define d_m3CodePageFreeLinesThreshold      7+2       // max is: ReturnCallIndirect (op + 6 immediates) + 2 for bridge
 
-#define d_m3DefaultMemPageSize              65536
+#ifndef d_m3DefaultMemPageSize
+#  define d_m3DefaultMemPageSize            65536
+#endif
 
 // The ceiling on a linear memory address, and so on the size of a linear
 // memory. No allocator reaches anywhere near it - a memory is one contiguous
