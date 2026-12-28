@@ -21,6 +21,8 @@
 #include "m3_core.h"
 #include "m3_host.h"
 
+// An embedder that knows its stacks can replace this.
+M3_WEAK
 void* m3_HostStackBase (void)
 {
     return NULL;
