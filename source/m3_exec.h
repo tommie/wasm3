@@ -888,6 +888,15 @@ d_m3Op  (Loop)
         // linear memory pointer needs refreshed here because the block it's looping over
         // can potentially invoke the grow operation.
         _mem = memory->mallocated;
+
+        // This is where execution can "escape" the M3 code, and call back to the client. Function
+        // calls also yield, but a loop might not have any. The iteration has returned by now, so
+        // the stack used by m3_Yield doesn't come on top of what the loop body used.
+        if (r == _pc)
+        {
+            m3ret_t possible_trap = m3_Yield ();
+            if (M3_UNLIKELY(possible_trap)) r = possible_trap;
+        }
     }
     while (r == _pc);
 
@@ -1215,10 +1224,6 @@ d_m3Op  (BranchIfPrologue_s)
 d_m3Op  (ContinueLoop)
 {
     m3StackCheck();
-
-    // TODO: this is where execution can "escape" the M3 code and callback to the client / fiber switch
-    // OR it can go in the Loop operation. I think it's best to do here. adding code to the loop operation
-    // has the potential to increase its native-stack usage. (don't forget ContinueLoopIf too.)
 
     void * loopId = immediate (void *);
     return loopId;
