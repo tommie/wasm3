@@ -319,10 +319,13 @@ IM3FuncType Module_ContTypeOfRef (IM3Module i_module, m3type_t i_refType)
 M3Result Module_AddGlobal (IM3Module io_module, IM3Global* o_global, m3type_t i_type, bool i_mutable, bool i_isImported)
 {
 _try {
-    u32 index = io_module->numGlobals++;
+    u32 index = io_module->numGlobals;
 
-    io_module->globals = m3_ReallocArray(M3Global, io_module->globals, io_module->numGlobals, index);
-    _throwifnull(io_module->globals);
+    // On failure, the module is freed, so it must remain valid.
+    M3Global* globals = m3_ReallocArray(M3Global, io_module->globals, index + 1, index);
+    _throwifnull(globals);
+    io_module->globals    = globals;
+    io_module->numGlobals = index + 1;
     M3Global* global = &io_module->globals[index];
 
     global->type      = i_type;
@@ -341,9 +344,11 @@ M3Result Module_PreallocFunctions (IM3Module io_module, u32 i_totalFunctions)
 {
 _try {
     if (i_totalFunctions > io_module->allFunctions) {
-        io_module->functions    = m3_ReallocArray(M3Function, io_module->functions, i_totalFunctions, io_module->allFunctions);
+        // On failure, the module is freed, so it must remain valid.
+        M3Function* functions = m3_ReallocArray(M3Function, io_module->functions, i_totalFunctions, io_module->allFunctions);
+        _throwifnull(functions);
+        io_module->functions    = functions;
         io_module->allFunctions = i_totalFunctions;
-        _throwifnull(io_module->functions);
     }
 } _catch:
     return result;
@@ -353,8 +358,9 @@ M3Result Module_AddFunction (IM3Module io_module, u32 i_typeIndex, IM3ImportInfo
 {
 _try {
 
-    u32 index = io_module->numFunctions++;
-_   (Module_PreallocFunctions(io_module, io_module->numFunctions));
+    u32 index = io_module->numFunctions;
+_   (Module_PreallocFunctions(io_module, index + 1));
+    io_module->numFunctions = index + 1;
 
     _throwif("type sig index out of bounds", i_typeIndex >= io_module->numFuncTypes);
 
