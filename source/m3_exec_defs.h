@@ -63,7 +63,7 @@ typedef struct M3DispatchState {
     M3MemoryHeader* mem;
     m3reg_t         r0;
 #  if d_m3HasFloat
-    f64             fp0;
+    f64 fp0;
 #  endif
 } M3DispatchState;
 
@@ -90,10 +90,10 @@ static M3_NOINLINE
 m3ret_t RunCode (d_m3RunSig)
 {
     M3DispatchState state;
-    state.pc  = i_pc;
-    state.sp  = i_sp;
+    state.pc = i_pc;
+    state.sp = i_sp;
     state.mem = i_mem;
-    state.r0  = i_r0;
+    state.r0 = i_r0;
 #  if d_m3HasFloat
     state.fp0 = i_fp0;
 #  endif
@@ -122,32 +122,32 @@ m3ret_t RunCode (d_m3RunSig)
 
 #else // d_m3DispatchLoop
 
-#if (d_m3EnableOpProfiling || d_m3EnableOpTracing)
+#  if (d_m3EnableOpProfiling || d_m3EnableOpTracing)
 typedef m3ret_t(vectorcall* IM3Operation)(d_m3OpSig, cstr_t i_operationName);
-#  define d_m3Op(NAME)              M3_NO_UBSAN d_m3RetSig op_##NAME (d_m3OpSig, cstr_t i_operationName)
+#    define d_m3Op(NAME)              M3_NO_UBSAN d_m3RetSig op_##NAME (d_m3OpSig, cstr_t i_operationName)
 
-#  define nextOpImpl()              ((IM3Operation)(* _pc))(_pc + 1, d_m3OpArgs, __FUNCTION__)
-#  define jumpOpImpl(PC)            ((IM3Operation)(*  PC))( PC + 1, d_m3OpArgs, __FUNCTION__)
-#else
+#    define nextOpImpl()              ((IM3Operation)(* _pc))(_pc + 1, d_m3OpArgs, __FUNCTION__)
+#    define jumpOpImpl(PC)            ((IM3Operation)(*  PC))( PC + 1, d_m3OpArgs, __FUNCTION__)
+#  else
 typedef m3ret_t(vectorcall* IM3Operation)(d_m3OpSig);
-#  define d_m3Op(NAME)              M3_NO_UBSAN d_m3RetSig op_##NAME (d_m3OpSig)
+#    define d_m3Op(NAME)              M3_NO_UBSAN d_m3RetSig op_##NAME (d_m3OpSig)
 
-#  define nextOpImpl()              ((IM3Operation)(* _pc))(_pc + 1, d_m3OpArgs)
-#  define jumpOpImpl(PC)            ((IM3Operation)(*  PC))( PC + 1, d_m3OpArgs)
-#endif
+#    define nextOpImpl()              ((IM3Operation)(* _pc))(_pc + 1, d_m3OpArgs)
+#    define jumpOpImpl(PC)            ((IM3Operation)(*  PC))( PC + 1, d_m3OpArgs)
+#  endif
 
 // What RunCode takes: the registers, by value.
-#define d_m3RunSig                  d_m3OpSig
-#define d_m3RunArgs                 d_m3OpAllArgs
+#  define d_m3RunSig                  d_m3OpSig
+#  define d_m3RunArgs                 d_m3OpAllArgs
 
-#define nextOpDirect()              M3_MUSTTAIL return nextOpImpl()
-#define jumpOpDirect(PC)            M3_MUSTTAIL return jumpOpImpl((pc_t)(PC))
+#  define nextOpDirect()              M3_MUSTTAIL return nextOpImpl()
+#  define jumpOpDirect(PC)            M3_MUSTTAIL return jumpOpImpl((pc_t)(PC))
 
-#if (d_m3EnableOpProfiling || d_m3EnableOpTracing)
+#  if (d_m3EnableOpProfiling || d_m3EnableOpTracing)
 d_m3RetSig RunCode (d_m3OpSig, cstr_t i_operationName)
-#else
+#  else
 d_m3RetSig RunCode (d_m3OpSig)
-#endif
+#  endif
 {
     nextOpDirect();
 }

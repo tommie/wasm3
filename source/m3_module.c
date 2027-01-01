@@ -326,7 +326,7 @@ _try {
     _throwifnull(globals);
     io_module->globals    = globals;
     io_module->numGlobals = index + 1;
-    M3Global* global = &io_module->globals[index];
+    M3Global* global      = &io_module->globals[index];
 
     global->type      = i_type;
     global->imported  = i_isImported;
